@@ -1,0 +1,686 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ post.title }} - BlogHub</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #1a1a2e;
+            --secondary: #0f3460;
+            --accent: #e94560;
+            --light-bg: #f7f9fc;
+            --text-dark: #2c3e50;
+            --text-light: #7f8c8d;
+            --white: #ffffff;
+            --border: #e1e8ed;
+            --success: #27ae60;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+            background: var(--light-bg);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: var(--text-dark);
+            line-height: 1.7;
+        }
+
+        /* ============ NAVIGATION ============ */
+        .navbar {
+            background: var(--white);
+            padding: 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 18px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.5em;
+            font-weight: 700;
+            color: var(--primary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .logo:hover {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-dark);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+            padding: 8px 16px;
+            border-radius: 6px;
+        }
+
+        .nav-links a:hover {
+            background: var(--light-bg);
+            color: var(--accent);
+        }
+
+        /* ============ POST HEADER ============ */
+        .post-header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--white);
+            padding: 60px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .post-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: -100px;
+            width: 300px;
+            height: 300px;
+            background: rgba(233, 69, 96, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .post-header-content {
+            position: relative;
+            z-index: 1;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .post-header h1 {
+            font-size: 2.8em;
+            margin-bottom: 20px;
+            font-weight: 800;
+            line-height: 1.3;
+        }
+
+        .post-meta {
+            display: flex;
+            gap: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+            opacity: 0.95;
+            font-size: 0.95em;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .meta-item i {
+            font-size: 1.1em;
+        }
+
+        /* ============ MAIN CONTENT ============ */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 60px 40px;
+            flex: 1;
+        }
+
+        .post-image {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 50px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .post-content {
+            background: var(--white);
+            padding: 50px 45px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 40px;
+            font-size: 1.05em;
+            color: #444;
+        }
+
+        .post-content h2 {
+            font-size: 1.8em;
+            margin: 40px 0 20px;
+            color: var(--text-dark);
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+
+        .post-content h2:first-child {
+            margin-top: 0;
+            border-top: none;
+            padding-top: 0;
+        }
+
+        .post-content h3 {
+            font-size: 1.4em;
+            margin: 30px 0 15px;
+            color: var(--text-dark);
+        }
+
+        .post-content p {
+            margin-bottom: 20px;
+            line-height: 1.9;
+        }
+
+        .post-content ul,
+        .post-content ol {
+            margin-left: 30px;
+            margin-bottom: 20px;
+        }
+
+        .post-content li {
+            margin-bottom: 10px;
+        }
+
+        .post-content a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border-bottom: 1px solid transparent;
+        }
+
+        .post-content a:hover {
+            border-bottom-color: var(--accent);
+            color: var(--secondary);
+        }
+
+        .post-content blockquote {
+            border-left: 4px solid var(--accent);
+            padding-left: 20px;
+            margin-left: 0;
+            margin: 30px 0;
+            color: var(--text-light);
+            font-style: italic;
+        }
+
+        .post-content code {
+            background: var(--light-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Menlo', 'Monaco', monospace;
+            color: var(--accent);
+        }
+
+        /* ============ POST ACTIONS ============ */
+        .post-actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+            padding: 30px 45px;
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .action-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 24px;
+            background: var(--light-bg);
+            color: var(--text-dark);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: var(--accent);
+            color: var(--white);
+            border-color: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .action-btn i {
+            font-size: 1.1em;
+        }
+
+        /* ============ COMMENTS SECTION ============ */
+        .comments-section {
+            background: var(--white);
+            padding: 45px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .comments-section h2 {
+            font-size: 1.8em;
+            margin-bottom: 30px;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .comments-section h2 i {
+            color: var(--accent);
+        }
+
+        .comment {
+            padding: 25px;
+            background: var(--light-bg);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--accent);
+        }
+
+        .comment:hover {
+            background: rgba(233, 69, 96, 0.05);
+            transform: translateX(5px);
+        }
+
+        .comment-author {
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .comment-author i {
+            color: var(--accent);
+        }
+
+        .comment-date {
+            font-size: 0.85em;
+            color: var(--text-light);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .comment-text {
+            color: var(--text-dark);
+            line-height: 1.7;
+            font-size: 0.95em;
+        }
+
+        .no-comments {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-light);
+        }
+
+        .no-comments i {
+            font-size: 3em;
+            margin-bottom: 15px;
+            color: var(--border);
+        }
+
+        .no-comments p {
+            font-size: 1.1em;
+        }
+
+        /* ============ COMMENT FORM ============ */
+        .comment-form {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid var(--border);
+        }
+
+        .comment-form h3 {
+            font-size: 1.4em;
+            margin-bottom: 25px;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .comment-form h3 i {
+            color: var(--accent);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .form-group textarea {
+            width: 100%;
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.95em;
+            resize: vertical;
+            min-height: 120px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(233, 69, 96, 0.1);
+        }
+
+        .submit-btn {
+            padding: 12px 28px;
+            background: linear-gradient(135deg, var(--accent) 0%, #d63849 100%);
+            color: var(--white);
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(233, 69, 96, 0.3);
+        }
+
+        /* ============ FOOTER ============ */
+        .footer {
+            background: var(--primary);
+            color: var(--white);
+            padding: 50px 40px;
+            text-align: center;
+            margin-top: auto;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .footer-content {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .footer p {
+            margin-bottom: 12px;
+            opacity: 0.9;
+            font-size: 0.95em;
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 768px) {
+            .nav-container {
+                padding: 15px 20px;
+            }
+
+            .post-header {
+                padding: 40px 20px;
+            }
+
+            .post-header h1 {
+                font-size: 1.8em;
+            }
+
+            .post-meta {
+                gap: 15px;
+                font-size: 0.85em;
+            }
+
+            .container {
+                padding: 40px 20px;
+            }
+
+            .post-image {
+                height: 250px;
+                margin-bottom: 30px;
+            }
+
+            .post-content {
+                padding: 30px 25px;
+            }
+
+            .post-actions {
+                flex-direction: column;
+                padding: 20px 25px;
+            }
+
+            .action-btn {
+                width: 100%;
+            }
+
+            .comments-section {
+                padding: 30px 25px;
+            }
+
+            .footer {
+                padding: 40px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .post-header h1 {
+                font-size: 1.4em;
+            }
+
+            .post-meta {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .post-content {
+                padding: 20px 15px;
+                font-size: 0.95em;
+            }
+
+            .post-content h2 {
+                font-size: 1.5em;
+            }
+
+            .comments-section {
+                padding: 20px 15px;
+            }
+
+            .comment {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="{% url 'home' %}" class="logo">
+                <i class="fas fa-pen-nib"></i> BlogHub
+            </a>
+            <div class="nav-links">
+                <a href="{% url 'home' %}">
+                    <i class="fas fa-home"></i> Home
+                </a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'create_post' %}">
+                        <i class="fas fa-pencil-alt"></i> Write
+                    </a>
+                    <a href="{% url 'logout' %}">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                {% else %}
+                    <a href="{% url 'login' %}">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Post Header -->
+    <div class="post-header">
+        <div class="post-header-content">
+            <h1>{{ post.title }}</h1>
+            <div class="post-meta">
+                <div class="meta-item">
+                    <i class="fas fa-user-circle"></i>
+                    <span>{{ post.author.get_full_name|default:post.author.username }}</span>
+                </div>
+                <div class="meta-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>{{ post.created_at|date:"F d, Y" }}</span>
+                </div>
+                <div class="meta-item">
+                    <i class="fas fa-clock"></i>
+                    <span>{{ post.created_at|date:"g:i A" }}</span>
+                </div>
+                <div class="meta-item">
+                    <i class="fas fa-tag"></i>
+                    <span>{{ post.category.name }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        {% if post.image %}
+            <img src="{{ post.image.url }}" alt="{{ post.title }}" class="post-image">
+        {% endif %}
+
+        <div class="post-content">
+            {{ post.content|linebreaks }}
+        </div>
+
+        <div class="post-actions">
+            {% if user.is_authenticated %}
+                <a href="{% url 'like_post' post.id %}" class="action-btn">
+                    {% if post.likes.count > 0 %}
+                        <i class="fas fa-heart"></i> {{ post.likes.count }} Like{{ post.likes.count|pluralize }}
+                    {% else %}
+                        <i class="far fa-heart"></i> Like This Post
+                    {% endif %}
+                </a>
+            {% else %}
+                <a href="{% url 'login' %}" class="action-btn">
+                    <i class="far fa-heart"></i> Like This Post
+                </a>
+            {% endif %}
+            <a href="https://wa.me/?text={{ request.build_absolute_uri }}" class="action-btn" target="_blank">
+                <i class="fab fa-whatsapp"></i> Share on WhatsApp
+            </a>
+        </div>
+
+        <!-- Comments Section -->
+        <div class="comments-section">
+            <h2>
+                <i class="fas fa-comments"></i> Comments ({{ comments.count }})
+            </h2>
+
+            {% if comments %}
+                {% for comment in comments %}
+                    <div class="comment">
+                        <div class="comment-author">
+                            <i class="fas fa-user-circle"></i>
+                            {{ comment.user.get_full_name|default:comment.user.username }}
+                        </div>
+                        <div class="comment-date">
+                            <i class="far fa-calendar"></i>
+                            {{ comment.created_at|date:"M d, Y \a\t g:i A" }}
+                        </div>
+                        <div class="comment-text">{{ comment.text|linebreaks }}</div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-comments">
+                    <i class="fas fa-inbox"></i>
+                    <p>No comments yet. Be the first to comment!</p>
+                </div>
+            {% endif %}
+
+            {% if user.is_authenticated %}
+                <div class="comment-form">
+                    <h3>
+                        <i class="fas fa-comment-dots"></i> Add Your Comment
+                    </h3>
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="id_text">Your Comment</label>
+                            {{ form.text }}
+                            {% if form.text.errors %}
+                                <div style="color: var(--accent); margin-top: 8px; font-size: 0.9em;">
+                                    {% for error in form.text.errors %}
+                                        <i class="fas fa-exclamation-circle"></i> {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-paper-plane"></i> Post Comment
+                        </button>
+                    </form>
+                </div>
+            {% else %}
+                <div class="comment-form">
+                    <h3>
+                        <i class="fas fa-comment-dots"></i> Want to Comment?
+                    </h3>
+                    <p style="margin-bottom: 20px; color: var(--text-light);">
+                        <a href="{% url 'login' %}" style="color: var(--accent); font-weight: 600; text-decoration: none;">Sign in</a> or 
+                        <a href="{% url 'register' %}" style="color: var(--accent); font-weight: 600; text-decoration: none;">create an account</a> to comment on this post.
+                    </p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 BlogHub. Your professional blogging platform.</p>
+        </div>
+    </footer>
+</body>
+</html>
+</body>
+</html>
